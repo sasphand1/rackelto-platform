@@ -27,7 +27,9 @@ const company={name:'RACKELTOTECHNOLOGIES LTD',number:'17532291',address:'71–7
 const corporate='https://rackeltotechnologies.com';
 const partnerHost=location.hostname==='partners.rackeltotechnologies.com';
 const base=partnerHost?corporate:'';
-const current=location.pathname.split('/').pop()||'index.html';
+// Normalise both extensionless Express routes and explicit HTML URLs.
+const routeName=location.pathname.replace(/\/+$/,'').split('/').pop()||'index';
+const current=routeName==='partners'?'partner-network.html':routeName.endsWith('.html')?routeName:routeName+'.html';
 const tabs=[['index.html','Home'],['services.html','Services'],['about.html','Company'],['partner-network.html','Partners'],['contact.html','Contact']];
 const href=(page)=>page==='partner-network.html'?partnerRegistrationUrl:base+'/'+page;
 const a=(page,label,cls='')=>`<a class="${cls}" href="${href(page)}">${label}</a>`;

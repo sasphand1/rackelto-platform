@@ -14,3 +14,9 @@ public/assets/assurance.js text eol=lf
 public/assets/assurance.*.js text eol=lf
 public/assets/filing.js text eol=lf
 public/assets/filing.*.js text eol=lf
+
+# Deterministic public release assets across Windows and Linux
+public/assets/corporate.css text eol=lf
+public/assets/corporate.*.css text eol=lf
+public/assets/site.js text eol=lf
+public/assets/site.*.js text eol=lf

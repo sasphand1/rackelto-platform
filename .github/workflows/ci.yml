@@ -46,6 +46,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps chromium
+      - name: Configure isolated CI database authentication
+        run: docker exec "${{ job.services.mysql.id }}" mysql -uroot -pci_root_only -e "ALTER USER 'rackelto_ci'@'%' IDENTIFIED WITH mysql_native_password BY 'ci_db_only';"
       - name: Real database, API and browser tests
         run: |
           set -o pipefail
@@ -119,5 +121,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Verify public Hostinger release assets
+        run: node scripts/verify-corporate-deployment.js --retry
       - name: Verify actual Hostinger release assets
         run: node scripts/verify-admin-deployment.js --retry
