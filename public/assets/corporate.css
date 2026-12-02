@@ -7,3 +7,6 @@
 
 /* Release verification marker; maintained only in this central stylesheet. */
 :root{--rackelto-public-layout:2}
+
+/* Shared public SVG icon system: no external scripts or icon fonts. */
+.site-icon{display:inline-block;width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}.service-symbol{display:inline-flex;color:var(--blue);margin-bottom:8px}.service-symbol .site-icon{width:24px;height:24px}.mobile-toggle .site-icon{width:24px;height:24px}.btn .site-icon{width:18px;height:18px}

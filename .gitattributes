@@ -20,3 +20,8 @@ public/assets/corporate.css text eol=lf
 public/assets/corporate.*.css text eol=lf
 public/assets/site.js text eol=lf
 public/assets/site.*.js text eol=lf
+
+public/assets/brand/site.webmanifest text eol=lf
+public/assets/brand/*.png binary
+public/assets/brand/*.ico binary
+public/favicon.ico binary
