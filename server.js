@@ -116,6 +116,15 @@ app.get(['/admin', '/admin.html'], (req, res) => {
   res.set('Cache-Control', 'no-store, max-age=0');
   res.sendFile(path.join(__dirname, 'public', 'admin.html'), {cacheControl:false});
 });
+// Preserve indexed legacy corporate URLs after service consolidation.
+const legacyCorporateRoutes = {
+  'industries':'/index.html#industries',
+  'onsite-field-services':'/services.html#field-services', 'hardware-support':'/services.html#field-services',
+  'data-center-network':'/services.html#infrastructure', 'infrastructure-deployment':'/services.html#infrastructure', 'network-connectivity':'/services.html#infrastructure',
+  'enterprise-deployment':'/services.html#deployments', 'workplace-services':'/services.html#deployments', 'rollouts-imac':'/services.html#deployments', 'retail-distributed':'/services.html#deployments',
+  'managed-field-operations':'/services.html#field-operations'
+};
+app.get(Object.keys(legacyCorporateRoutes).flatMap(name=>['/'+name,'/'+name+'.html']), (req,res)=>res.redirect(301,legacyCorporateRoutes[req.path.slice(1).replace(/\.html$/,'')]));
 app.use(express.static(path.join(__dirname,'public'),{extensions:['html'],index:'index.html',dotfiles:'deny'}));
 app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use((err,req,res,next)=>{console.error(err);res.status(err.status||((err.code==='ER_NO_REFERENCED_ROW_2'||err.code==='ER_DUP_ENTRY')?400:500)).json({error:(err.status||err.code==='ER_NO_REFERENCED_ROW_2'||err.code==='ER_DUP_ENTRY')?err.message:'The request could not be completed'})});
