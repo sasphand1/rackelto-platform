@@ -109,7 +109,8 @@ app.post('/api/admin/work-orders/:id/confirm-acceptance',roles('admin','manager'
 }));
 app.get('/api/admin/activity',wrap(async(req,res)=>ok(res,await query('SELECT a.*,u.name AS actor_name FROM activity_log a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.id DESC LIMIT 100'))));
 app.get('/partners', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'partner-network.html'));
+  res.set('Cache-Control','no-store, max-age=0');
+  res.sendFile(path.join(__dirname, 'public', 'partner-network.html'), {cacheControl:false});
 });
 
 app.get(['/admin', '/admin.html'], (req, res) => {
@@ -125,7 +126,16 @@ const legacyCorporateRoutes = {
   'managed-field-operations':'/services.html#field-operations'
 };
 app.get(Object.keys(legacyCorporateRoutes).flatMap(name=>['/'+name,'/'+name+'.html']), (req,res)=>res.redirect(301,legacyCorporateRoutes[req.path.slice(1).replace(/\.html$/,'')]));
-app.use(express.static(path.join(__dirname,'public'),{extensions:['html'],index:'index.html',dotfiles:'deny'}));
+// HTML must revalidate so a new deployment cannot keep referencing an older asset pair.
+// Generated corporate assets are content-addressed; unversioned compatibility URLs revalidate.
+app.use(express.static(path.join(__dirname,'public'),{
+  extensions:['html'],index:'index.html',dotfiles:'deny',
+  setHeaders(res,file){
+    const name=path.basename(file);
+    if(name.endsWith('.html')||name==='corporate.css'||name==='site.js') res.setHeader('Cache-Control','no-store, max-age=0');
+    else if(/^(corporate\.[0-9a-f]{12}\.css|site\.[0-9a-f]{12}\.js)$/.test(name)) res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+  }
+}));
 app.use('/api',(req,res)=>res.status(404).json({error:'Not found'}));
 app.use((err,req,res,next)=>{console.error(err);res.status(err.status||((err.code==='ER_NO_REFERENCED_ROW_2'||err.code==='ER_DUP_ENTRY')?400:500)).json({error:(err.status||err.code==='ER_NO_REFERENCED_ROW_2'||err.code==='ER_DUP_ENTRY')?err.message:'The request could not be completed'})});
 const PORT=Number(process.env.PORT)||3000;app.listen(PORT,()=>console.log('Rackelto running: http://localhost:'+PORT));emailOutbox.startWorker();if((process.env.APP_ROLE||'corporate')==='admin')void imsReadiness.ensure().then(ready=>{if(ready)return complianceReadiness.ensure();});module.exports={app,skillCategories};
