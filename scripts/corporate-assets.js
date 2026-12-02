@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const brandHead = "<link rel=\"icon\" href=\"/assets/brand/favicon.ico\" sizes=\"any\"><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/assets/brand/favicon-32x32.png\"><link rel=\"apple-touch-icon\" href=\"/assets/brand/apple-touch-icon.png\"><link rel=\"manifest\" href=\"/assets/brand/site.webmanifest\"><meta name=\"theme-color\" content=\"#102d43\">";
 const rootDefault = path.join(__dirname, '..', 'public');
 const sources = ['corporate.css', 'site.js'];
 const pages = ['index','services','about','partner-network','contact','privacy','terms','cookies','legal'];
@@ -46,6 +47,7 @@ function generate(root = rootDefault) {
   for (const name of entries(root)) {
     const file = path.join(root,name);
     let html = fs.readFileSync(file,'utf8');
+    if (!html.includes('/assets/brand/favicon.ico')) html = html.replace('</head>',brandHead+'</head>');
     for (const record of records) html = html.replace(referencePattern(record.source),'/assets/'+record.filename);
     fs.writeFileSync(file,html);
   }
